@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2b">
+  <meta name="description" content="Knight Shift is a four-level strategy puzzle. Jump the knights across the board and exchange their positions.">
+  <title>Knight Shift</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <p class="kicker">Strategy puzzle · 4 levels</p>
+      <h1>Knight Shift</h1>
+      <p class="sub">Jump the knights across the board and exchange their positions.</p>
+    </header>
+
+    <section class="stats" aria-label="Game status">
+      <div class="stat"><small>Level</small><b id="level-stat">1 / 4</b></div>
+      <div class="stat"><small>Moves</small><b id="moves-stat">0</b></div>
+      <div class="stat"><small>Status</small><b id="status-stat">Playing</b></div>
+    </section>
+
+    <section class="game-layout">
+      <section class="panel board-panel" id="board-panel">
+        <p class="eyebrow">Game board</p>
+        <div id="board" class="board" role="grid" aria-label="Knight puzzle board"></div>
+        <div class="legend" aria-label="Board legend">
+          <span><i class="dot selected-dot"></i>Selected</span>
+          <span><i class="dot legal-dot"></i>Legal move</span>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel target-panel" id="target-panel">
+          <p class="eyebrow">Target position</p>
+          <div id="target" class="mini-board" aria-label="Target board position"></div>
+        </section>
+        <section class="panel help-panel" id="help-panel">
+          <p class="eyebrow">How to play</p>
+          <p>Select a <strong>gold</strong> or <strong>black</strong> knight, then choose a marked square. Knights jump in an L shape: two squares one way and one across. Swap the colors to match the target.</p>
+        </section>
+        <section class="panel appearance-panel" id="appearance-panel">
+          <label class="eyebrow" for="panel-color">Tile background</label>
+          <input id="panel-color" type="color" value="#152235" aria-label="Tile background color">
+        </section>
+      </aside>
+    </section>
+
+    <p id="message" class="message" role="status" aria-live="polite">Select a knight to see its legal moves.</p>
+
+    <div class="controls">
+      <button id="undo" type="button">Undo</button>
+      <button id="restart" type="button">Restart</button>
+      <button id="hint" type="button">Hint</button>
+      <button id="next" class="primary" type="button" disabled>Next level</button>
+    </div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
