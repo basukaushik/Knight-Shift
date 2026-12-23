@@ -82,16 +82,19 @@ function squareName(index) {
   return "ABCD"[index % 4] + (Math.floor(index / 4) + 1);
 }
 
-function getAudioContext() {
+async function getAudioContext() {
   const Constructor = window.AudioContext || window.webkitAudioContext;
-  if (!Constructor) return null;
+  if (!Constructor) {
+    console.warn("Web Audio API is not supported by this browser.");
+    return null;
+  }
   if (!audioContext) audioContext = new Constructor();
-  if (audioContext.state === "suspended") audioContext.resume();
+  if (audioContext.state === "suspended") await audioContext.resume();
   return audioContext;
 }
 
-function playMoveSound() {
-  const context = getAudioContext();
+async function playMoveSound() {
+  const context = await getAudioContext();
   if (!context) return;
   const now = context.currentTime;
   const boom = context.createOscillator();
@@ -106,8 +109,8 @@ function playMoveSound() {
   boom.start(now); boom.stop(now + .23);
 }
 
-function playCompletionSound() {
-  const context = getAudioContext();
+async function playCompletionSound() {
+  const context = await getAudioContext();
   if (!context) return;
   [523.25,659.25,783.99,1046.5].forEach((frequency, index) => {
     const oscillator = context.createOscillator();
@@ -169,8 +172,10 @@ function handleCell(index) {
     next[selected] = ".";
     board = next;
     selected = null;
-    playMoveSound();
-    if (isFinished()) playCompletionSound();
+    playMoveSound().catch(error => console.error("Could not play move sound:", error));
+    if (isFinished()) {
+      playCompletionSound().catch(error => console.error("Could not play completion sound:", error));
+    }
   }
   render();
 }
