@@ -11,10 +11,12 @@ let goal = [];
 let history = [];
 let selected = null;
 let hint = null;
-let audioContext = null;
 const moveSound = new Audio("assets/knight-move.mp3");
 moveSound.preload = "auto";
-moveSound.volume = 0.65;
+moveSound.volume = 0.25;
+const completionSound = new Audio("assets/level-complete.mp3");
+completionSound.preload = "auto";
+completionSound.volume = 0.65;
 
 const boardElement = document.getElementById("board");
 const targetElement = document.getElementById("target");
@@ -85,37 +87,14 @@ function squareName(index) {
   return "ABCD"[index % 4] + (Math.floor(index / 4) + 1);
 }
 
-async function getAudioContext() {
-  const Constructor = window.AudioContext || window.webkitAudioContext;
-  if (!Constructor) {
-    console.warn("Web Audio API is not supported by this browser.");
-    return null;
-  }
-  if (!audioContext) audioContext = new Constructor();
-  if (audioContext.state === "suspended") await audioContext.resume();
-  return audioContext;
-}
-
 async function playMoveSound() {
   moveSound.currentTime = 0;
   await moveSound.play();
 }
 
 async function playCompletionSound() {
-  const context = await getAudioContext();
-  if (!context) return;
-  [523.25,659.25,783.99,1046.5].forEach((frequency, index) => {
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    const start = context.currentTime + .18 + index * .13;
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(frequency, start);
-    gain.gain.setValueAtTime(.0001, start);
-    gain.gain.exponentialRampToValueAtTime(.045, start + .02);
-    gain.gain.exponentialRampToValueAtTime(.0001, start + .3);
-    oscillator.connect(gain); gain.connect(context.destination);
-    oscillator.start(start); oscillator.stop(start + .31);
-  });
+  completionSound.currentTime = 0;
+  await completionSound.play();
 }
 
 function isFinished() {
