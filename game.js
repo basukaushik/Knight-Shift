@@ -10,7 +10,7 @@ let board = [];
 let goal = [];
 let history = [];
 let selected = null;
-let hint = null;
+let moveSoundEnabled = false;
 const moveSound = new Audio("assets/knight-move.mp3");
 moveSound.preload = "auto";
 moveSound.volume = 0.25;
@@ -42,37 +42,12 @@ function destinations(cells, start) {
   );
 }
 
-function shortestHint(cells, target) {
-  if (cells.join("") === target.join("")) return null;
-  const queue = [{ cells: cells.slice(), first: null }];
-  const seen = new Set([cells.join("")]);
-  while (queue.length) {
-    const { cells: current, first } = queue.shift();
-    for (let start = 0; start < 16; start++) {
-      if (!["G","B"].includes(current[start])) continue;
-      for (const end of destinations(current, start)) {
-        const next = current.slice();
-        next[end] = next[start];
-        next[start] = ".";
-        const key = next.join("");
-        if (seen.has(key)) continue;
-        const step = first || [start, end];
-        if (key === target.join("")) return step;
-        seen.add(key);
-        queue.push({ cells: next, first: step });
-      }
-    }
-  }
-  return null;
-}
-
 function resetLevel(index = levelIndex) {
   levelIndex = index;
   board = makeBoard(LEVELS[index]);
   goal = makeBoard(LEVELS[index], true);
   history = [];
   selected = null;
-  hint = null;
   render();
 }
 
@@ -88,6 +63,7 @@ function squareName(index) {
 }
 
 async function playMoveSound() {
+  if (!moveSoundEnabled) return;
   moveSound.currentTime = 0;
   await moveSound.play();
 }
@@ -125,7 +101,6 @@ function renderCell(index, piece, isMini = false) {
   if (!isMini) {
     if (selected === index) el.classList.add("selected");
     if (selected !== null && destinations(board, selected).includes(index)) el.classList.add("legal");
-    if (hint && hint.includes(index)) el.classList.add("hint");
     el.addEventListener("click", () => handleCell(index));
   }
   return el;
@@ -133,7 +108,6 @@ function renderCell(index, piece, isMini = false) {
 
 function handleCell(index) {
   if (isFinished()) return;
-  hint = null;
   if (["G","B"].includes(board[index])) {
     selected = selected === index ? null : index;
   } else if (selected !== null && destinations(board, selected).includes(index)) {
@@ -163,7 +137,6 @@ function render() {
   document.getElementById("status-stat").textContent = finished ? "Complete" : "Playing";
   document.getElementById("undo").disabled = history.length === 0;
   document.getElementById("next").disabled = !finished;
-  document.getElementById("hint").disabled = finished;
   document.getElementById("next").textContent = levelIndex < LEVELS.length - 1 ? "Next level" : "Play again";
 
   const message = document.getElementById("message");
@@ -173,9 +146,6 @@ function render() {
       ? "All four levels complete! You solved Knight Shift."
       : `Level ${levelIndex + 1} complete!`;
     message.classList.add("success");
-  } else if (hint) {
-    message.textContent = `Hint: move the knight from ${squareName(hint[0])} to ${squareName(hint[1])}.`;
-    message.classList.add("hint-message");
   } else if (selected !== null) {
     message.textContent = `${squareName(selected)} selected · Choose a marked destination.`;
   } else {
@@ -187,14 +157,15 @@ document.getElementById("undo").addEventListener("click", () => {
   if (!history.length) return;
   board = history.pop();
   selected = null;
-  hint = null;
   render();
 });
 document.getElementById("restart").addEventListener("click", () => resetLevel());
-document.getElementById("hint").addEventListener("click", () => {
-  hint = shortestHint(board, goal);
-  selected = null;
-  render();
+const soundButton = document.getElementById("sound");
+soundButton.setAttribute("aria-pressed", "false");
+soundButton.addEventListener("click", () => {
+  moveSoundEnabled = !moveSoundEnabled;
+  soundButton.textContent = moveSoundEnabled ? "Sound On" : "Sound Off";
+  soundButton.setAttribute("aria-pressed", String(moveSoundEnabled));
 });
 document.getElementById("next").addEventListener("click", () => {
   if (!isFinished()) return;

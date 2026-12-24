@@ -43,7 +43,6 @@ button.cell:focus-visible { outline: 3px solid #fff; }
 .mini-board .gap { border: 0; }
 .cell.selected { outline: 3px solid #f6b94f; outline-offset: 1px; }
 .cell.legal::after { content: ""; position: absolute; width: 17%; aspect-ratio: 1; border-radius: 50%; left: 41.5%; top: 41.5%; background: #183b47; box-shadow: 0 0 0 3px #ffffff9c; }
-.cell.hint { outline: 3px solid #f284d2; outline-offset: 1px; }
 .coord { position: absolute; left: 6%; bottom: 4%; color: #203749; font-size: clamp(8px, 1.8vw, 11px); font-weight: 700; opacity: .65; }
 .side { display: grid; gap: 12px; }
 .side p { margin: 0; color: #bdc9da; font-size: 13px; line-height: 1.5; }
@@ -58,7 +57,6 @@ button.cell:focus-visible { outline: 3px solid #fff; }
 input[type="color"] { width: 38px; height: 30px; border: 0; border-radius: 8px; padding: 2px; background: transparent; cursor: pointer; }
 .message { min-height: 44px; margin: 16px 0 10px; color: #a8b7c9; font-size: 14px; text-align: center; }
 .message.success { color: #73dba9; font-weight: 700; }
-.message.hint-message { color: #f4a8df; }
 .controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 button { min-height: 44px; border: 1px solid #71849a55; border-radius: 10px; color: #e9eef7; background: #152235; font: inherit; font-weight: 700; cursor: pointer; }
 button:hover:not(:disabled) { filter: brightness(1.12); }
