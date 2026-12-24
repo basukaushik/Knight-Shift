@@ -12,6 +12,9 @@ let history = [];
 let selected = null;
 let hint = null;
 let audioContext = null;
+const moveSound = new Audio("assets/knight-move.mp3");
+moveSound.preload = "auto";
+moveSound.volume = 0.65;
 
 const boardElement = document.getElementById("board");
 const targetElement = document.getElementById("target");
@@ -94,19 +97,8 @@ async function getAudioContext() {
 }
 
 async function playMoveSound() {
-  const context = await getAudioContext();
-  if (!context) return;
-  const now = context.currentTime;
-  const boom = context.createOscillator();
-  const gain = context.createGain();
-  boom.type = "triangle";
-  boom.frequency.setValueAtTime(145, now);
-  boom.frequency.exponentialRampToValueAtTime(48, now + .2);
-  gain.gain.setValueAtTime(.0001, now);
-  gain.gain.exponentialRampToValueAtTime(.08, now + .01);
-  gain.gain.exponentialRampToValueAtTime(.0001, now + .22);
-  boom.connect(gain); gain.connect(context.destination);
-  boom.start(now); boom.stop(now + .23);
+  moveSound.currentTime = 0;
+  await moveSound.play();
 }
 
 async function playCompletionSound() {
