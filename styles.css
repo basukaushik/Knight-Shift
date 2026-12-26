@@ -81,7 +81,8 @@ button.primary { border-color: #4c9cff; background: #327bd1; }
   .mini-board { gap: 3px; }
   .legend { gap: 8px; margin-top: 10px; }
   .side p { font-size: 12px; line-height: 1.4; }
-  .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .controls #next { grid-column: 1 / -1; }
   .controls button { width: 100%; }
 }
 @media (max-width: 350px) {
